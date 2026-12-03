@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>notes review</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              900: '#134e4a',
+            },
+            accent: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle transitions and scrollbar polish */
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Top Navigation & Control Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-accent-600 flex items-center justify-center text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 lowercase">notes review</h1>
+          <p class="text-[11px] font-medium text-slate-500 hidden sm:block">Nursing Fundamentals: Nutrition • NCLEX Clinical Prep</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Shuffle Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Mode Toggle Pill -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80" role="group" aria-label="Quiz Mode">
+          <button id="btn-study-mode" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-brand-700 shadow-sm">
+            Instant Study
+          </button>
+          <button id="btn-exam-mode" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+            Exam Mode
+          </button>
+        </div>
+
+        <!-- Shuffle Button -->
+        <button id="btn-shuffle" type="button" title="Shuffle Question Order"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 rounded-xl shadow-xs transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Shuffle</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Mode Banner / Context Bar -->
+    <div id="mode-banner" class="mb-5 px-4 py-2.5 rounded-xl bg-brand-50/90 border border-brand-200/70 flex items-center justify-between gap-2 text-xs text-brand-900">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+        <span id="mode-description" class="font-medium">
+          <strong>Instant Study Mode:</strong> Select an option to immediately view detailed clinical rationales for every choice.
+        </span>
+      </div>
+      <span id="shuffle-badge" class="hidden shrink-0 px-2 py-0.5 rounded-md bg-accent-100 text-accent-700 font-semibold text-[11px]">
+        Shuffled
+      </span>
+    </div>
+
+    <!-- Active Quiz Container -->
+    <section id="quiz-container" class="animate-fade-in">
+      <!-- Progress & Score Header -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 card-shadow mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="question-counter" class="text-sm font-bold text-slate-900">Question 1 of 10</span>
+            <span id="topic-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-50 text-accent-700 border border-accent-100">
+              Antioxidants &amp; Free Radicals
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span id="score-tracker" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+              Score: 0 / 0
+            </span>
+          </div>
+        </div>
+
+        <!-- Smooth Progress Bar -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-accent-600 rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 card-shadow">
+        <!-- Difficulty / NCLEX Tag -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+            </svg>
+            Clinical Judgment • High Difficulty
+          </span>
+          <span id="answered-status-tag" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-md"></span>
+        </div>
+
+        <!-- Question Stem -->
+        <h2 id="question-stem" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6">
+          Loading clinical scenario...
+        </h2>
+
+        <!-- Options List -->
+        <div id="options-list" class="space-y-3" role="radiogroup" aria-label="Answer Choices">
+          <!-- Options injected dynamically -->
+        </div>
+
+        <!-- Detailed Rationales Panel (Shown in Study Mode after answer or during Review) -->
+        <div id="rationale-panel" class="hidden mt-7 pt-6 border-t border-slate-200 animate-fade-in">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-800">NCLEX Clinical Rationales</h3>
+          </div>
+
+          <div id="rationales-list" class="space-y-3">
+            <!-- Individual option rationales injected here -->
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button id="btn-prev" type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 disabled:opacity-40 disabled:pointer-events-none rounded-xl transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Previous
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button id="btn-next" type="button"
+              class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-800 shadow-sm rounded-xl transition-all">
+              <span id="btn-next-text">Next Question</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Question Navigator Dots -->
+      <div class="mt-5 bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex flex-wrap items-center justify-center gap-2" id="question-dots">
+        <!-- Jump buttons injected dynamically -->
+      </div>
+    </section>
+
+    <!-- End-of-Quiz Summary Screen -->
+    <section id="summary-container" class="hidden animate-fade-in">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow">
+        <!-- Header Score Hero -->
+        <div class="text-center max-w-lg mx-auto mb-8">
+          <div id="score-badge-ring" class="w-24 h-24 rounded-full mx-auto mb-4 flex flex-col items-center justify-center border-4 border-brand-500 bg-brand-50 text-brand-900 shadow-sm">
+            <span id="final-percentage" class="text-2xl font-extrabold">0%</span>
+            <span id="final-fraction" class="text-xs font-semibold text-brand-700">0/10</span>
+          </div>
+          <h2 id="summary-title" class="text-2xl font-bold text-slate-900 mb-1.5">Quiz Complete!</h2>
+          <p id="summary-subtitle" class="text-sm text-slate-600">
+            Here is your clinical performance breakdown across the Nursing Fundamentals: Nutrition notes.
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+          <button id="btn-review-all" type="button"
+            class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-accent-600 hover:bg-accent-700 text-white shadow-sm transition-all">
+            Review All Questions &amp; Rationales
+          </button>
+          <button id="btn-review-missed" type="button"
+            class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all">
+            Review Missed Only (<span id="missed-count">0</span>)
+          </button>
+          <button id="btn-retake" type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Retake &amp; Shuffle
+          </button>
+        </div>
+
+        <!-- Topic Mastery Breakdown -->
+        <div class="border-t border-slate-200 pt-6">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">Topic Mastery Breakdown</h3>
+          <div id="topic-breakdown-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Topic cards injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Toast Notification (No alert() used) -->
+  <div id="toast-message" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 transition-all">
+  </div>
+
+  <script>
+    /**
+     * Comprehensive 10-Question High-Difficulty NCLEX Question Bank
+     * Strictly derived from Nursing_Fundamentals_Nutrition_Notes.pdf
+     */
+    const ORIGINAL_QUESTIONS = [
+      {
+        id: 1,
+        topic: "Antioxidants & Free Radicals",
+        stem: "A 58-year-old client with a 30-pack-year smoking history asks the nurse if taking high-dose daily beta-carotene and vitamin E supplements will prevent lung cancer and cardiovascular disease. Which response by the nurse is most accurate based on current clinical nutrition evidence?",
+        options: [
+          {
+            id: "A",
+            text: "“High-dose antioxidant supplements are recommended for smokers because they rapidly donate electrons to neutralize reactive oxygen species.”",
+            isCorrect: false,
+            rationale: "Incorrect. While antioxidants do neutralize reactive oxygen species (free radicals) by donating electrons, clinical evidence explicitly does NOT support routine high-dose antioxidant supplements for disease prevention."
+          },
+          {
+            id: "B",
+            text: "“A diet rich in whole fruits and vegetables is preferred over high-dose supplements, which are not supported by evidence for routine disease prevention.”",
+            isCorrect: true,
+            rationale: "Correct! Free radicals from cigarette smoke cause oxidative stress that damages DNA, proteins, and lipids. Dietary antioxidants (vitamins C and E, selenium, carotenoids, flavonoids, and polyphenols) obtained from whole vegetables and fruits are the preferred source; evidence does not support routine high-dose antioxidant supplements for disease prevention."
+          },
+          {
+            id: "C",
+            text: "“Antioxidant supplements are unnecessary because free radicals only form during pathological illness rather than normal cellular metabolism.”",
+            isCorrect: false,
+            rationale: "Incorrect. Free radicals (reactive oxygen species) form naturally during normal cellular metabolism and exercise, in addition to external exposures like cigarette smoke, air pollution, and sunlight."
+          },
+          {
+            id: "D",
+            text: "“Focus primarily on increasing vitamin D and calcium intake, as they act as the primary cellular antioxidants that repair lipid and DNA damage.”",
+            isCorrect: false,
+            rationale: "Incorrect. According to the clinical notes, vitamin D and calcium work together to support bone health and regulate calcium absorption—they are not primary free-radical neutralizing antioxidants."
+          }
+        ]
+      },
+      {
+        id: 2,
+        topic: "Malnutrition Risk & Albumin",
+        stem: "The nurse is caring for a 76-year-old hospitalized client who has experienced severe dysphagia, poor oral intake for 3 weeks, and polypharmacy. Assessment reveals 3+ bilateral pitting pedal edema, muscle wasting, and a serum albumin of 2.1 g/dL. Which pathophysiological explanation best accounts for the client's edema?",
+        options: [
+          {
+            id: "A",
+            text: "Elevated serum sodium from inadequate protein intake triggers excessive antidiuretic hormone release and peripheral fluid retention.",
+            isCorrect: false,
+            rationale: "Incorrect. The client's edema is driven by oncotic pressure changes from hypoalbuminemia rather than primary hypernatremia-induced ADH secretion."
+          },
+          {
+            id: "B",
+            text: "Low serum albumin reduces vascular oncotic pressure, allowing fluid to shift out of the intravascular space into interstitial tissues.",
+            isCorrect: true,
+            rationale: "Correct! Older adults (≥65 years) with dysphagia and polypharmacy are at high risk for malnutrition. As highlighted in the study notes, albumin keeps fluid in the vascular space; therefore, low albumin leads to fluid shifting into the tissues (edema), alongside poor healing and muscle loss from inadequate protein."
+          },
+          {
+            id: "C",
+            text: "Adipose tissue breakdown releases excess free water directly into the lower extremities when total fat intake falls below 20% of calories.",
+            isCorrect: false,
+            rationale: "Incorrect. While total fat should be kept ≤20–35% of daily calories, fat cells store excess energy as fat; lipolysis does not directly cause pitting peripheral edema."
+          },
+          {
+            id: "D",
+            text: "Vitamin B12 deficiency common in older adults impairs capillary endothelial integrity, causing rapid third-spacing of plasma.",
+            isCorrect: false,
+            rationale: "Incorrect. While vitamin B12 deficiency is indeed common in older adults and individuals with malabsorption or vegan diets, it is low serum albumin—not B12 deficiency—that directly causes fluid to leave the vascular space."
+          }
+        ]
+      },
+      {
+        id: 3,
+        topic: "Nutritional Assessment & BMI",
+        stem: "During a comprehensive nutritional assessment of a 42-year-old male client admitted with acute decompensated heart failure and severe anasarca (generalized edema), the nurse calculates a BMI of 31.4 kg/m². How should the nurse interpret and apply this finding?",
+        options: [
+          {
+            id: "A",
+            text: "Classify the client as Obesity Class 1 and immediately initiate a strict calorie-restricted weight-loss diet to reduce cardiovascular strain.",
+            isCorrect: false,
+            rationale: "Incorrect. Although a BMI of 30.0–34.9 mathematically falls into Obesity Class 1, BMI is a screening tool only and must be interpreted with clinical judgment—especially when severe edema artificially inflates body weight."
+          },
+          {
+            id: "B",
+            text: "Recognize that BMI is a screening tool only and interpret it alongside clinical judgment, as severe edema and fluid retention distort weight-based calculations.",
+            isCorrect: true,
+            rationale: "Correct! Per the study notes, BMI is strictly a screening tool that must be interpreted using clinical judgment, accounting for confounding factors such as edema, muscle mass, age, and ethnicity. Fluid overload masks true nutritional status and can falsely elevate BMI."
+          },
+          {
+            id: "C",
+            text: "Reclassify the client as Overweight (25.0–29.9 kg/m²) because adult males over age 40 have higher baseline bone density.",
+            isCorrect: false,
+            rationale: "Incorrect. Standard adult (≥20 years) BMI cutoffs do not shift by age 40; instead, the clinician pairs BMI with physical exam findings (muscle mass, subcutaneous fat, edema), anthropometrics (mid-upper arm circumference), and labs (prealbumin, albumin, transferrin)."
+          },
+          {
+            id: "D",
+            text: "Rely exclusively on serum albumin rather than anthropometrics or screening tools like the Mini Nutritional Assessment (MNA), because albumin is unaffected by fluid shifts.",
+            isCorrect: false,
+            rationale: "Incorrect. Serum albumin is influenced by hydration status and inflammation, and a comprehensive assessment requires integrating nutrition history, validated screening tools (MNA, MST), physical exam, anthropometrics, and lab data."
+          }
+        ]
+      },
+      {
+        id: 4,
+        topic: "Aspiration & Dysphagia Precautions",
+        stem: "A nurse is assisting an 81-year-old client recovering from a left-hemispheric ischemic stroke with lunch. Halfway through the meal, the client exhibits a 'wet, gurgly' voice after swallowing applesauce and has food pocketed in the right cheek, though no coughing occurs. What is the nurse's priority sequence of actions?",
+        options: [
+          {
+            id: "A",
+            text: "Offer thin sips of water through a straw to clear the pocketed applesauce, keep the head of bed at 15°, and continue feeding slowly.",
+            isCorrect: false,
+            rationale: "Incorrect. Thin liquids (especially via a straw) dramatically increase aspiration risk in dysphagia, and keeping the head of bed at 15° is unsafe (must be 30–45°)."
+          },
+          {
+            id: "B",
+            text: "Stop oral feeding immediately, clear the oral cavity, maintain head-of-bed elevation at 30–45° for at least 30–60 minutes, and request a speech-language pathology (SLP) consult.",
+            isCorrect: true,
+            rationale: "Correct! A wet/'gurgly' voice and pocketing food in the cheeks are classic clinical signs of dysphagia/silent aspiration risk even without overt coughing. Nursing priority is to halt feeding, ensure airway safety by keeping the HOB elevated 30–45° during and for at least 30–60 minutes after meals, and consult speech-language pathology for a formal swallow evaluation."
+          },
+          {
+            id: "C",
+            text: "Encourage the client to tilt the head backward while swallowing to use gravity to move food past the pharynx, then document normal tolerance.",
+            isCorrect: false,
+            rationale: "Incorrect. Tilting the head backward opens the airway and worsens aspiration risk (a slight chin tuck is used when appropriate). Furthermore, a wet voice and pocketing indicate abnormal swallowing requiring SLP evaluation."
+          },
+          {
+            id: "D",
+            text: "Switch the client immediately to a clear liquid diet at the bedside and place the client flat in a left lateral position to promote gastric emptying.",
+            isCorrect: false,
+            rationale: "Incorrect. Clear liquids are thin and easily aspirated by dysphagic patients (who often require thickened liquids prescribed by speech therapy), and placing the client flat violates aspiration precautions."
+          }
+        ]
+      },
+      {
+        id: 5,
+        topic: "Therapeutic Diets & Nutrient Sources",
+        stem: "The nurse is providing dietary discharge teaching to a client prescribed a new oral iron supplement for iron-deficiency anemia who also follows a cardiac (heart-healthy) diet. Which meal selection demonstrates accurate understanding of both nutrient absorption and therapeutic diet principles?",
+        options: [
+          {
+            id: "A",
+            text: "Grilled lean chicken breast, steamed broccoli, quinoa, and sliced strawberries with water.",
+            isCorrect: true,
+            rationale: "Correct! Iron is found in poultry, red meat, fish, fortified cereals, legumes, and spinach, and pairing it with vitamin C sources (such as broccoli and strawberries) enhances non-heme iron absorption. Lean protein and whole grains (quinoa) also align with a low-saturated-fat, high-fiber cardiac diet."
+          },
+          {
+            id: "B",
+            text: "Spinach and black bean salad dressed with whole-milk yogurt and a tall glass of milk to maximize iron absorption.",
+            isCorrect: false,
+            rationale: "Incorrect. While spinach and legumes contain iron, pairing them with calcium-rich dairy (whole-milk yogurt and milk) rather than vitamin C does not enhance iron absorption, and whole-milk dairy adds saturated fat restricted on a cardiac diet."
+          },
+          {
+            id: "C",
+            text: "Braised beef liver with mashed potatoes, cheddar cheese, and black tea.",
+            isCorrect: false,
+            rationale: "Incorrect. Beef liver is high in iron and vitamin A, but pairing it with cheddar cheese adds saturated fat/sodium (counterproductive to a heart-healthy diet) and lacks a vitamin C enhancer."
+          },
+          {
+            id: "D",
+            text: "Fortified bran cereal with banana slices and fortified soy milk, omitting all fruits high in ascorbic acid.",
+            isCorrect: false,
+            rationale: "Incorrect. Omitting fruits high in ascorbic acid (vitamin C)—such as citrus, strawberries, kiwi, peppers, or tomatoes—misses the key dietary strategy recommended in the notes to improve iron absorption."
+          }
+        ]
+      },
+      {
+        id: 6,
+        topic: "Enteral vs. Parenteral Nutrition & Contraindications",
+        stem: "A client admitted to the trauma unit with a confirmed basilar skull fracture, facial fractures, and paralytic ileus with absent bowel sounds after extensive abdominal surgery requires nutritional support. Which intervention should the nurse anticipate and question if ordered?",
+        options: [
+          {
+            id: "A",
+            text: "Anticipate central venous access for Total Parenteral Nutrition (TPN) and question any order to insert a nasogastric (NG) feeding tube.",
+            isCorrect: true,
+            rationale: "Correct! Enteral nutrition is preferred when the gut is functional, but this client has a non-functional GI tract (paralytic ileus), making parenteral nutrition (TPN) indicated. Furthermore, a basilar skull fracture and severe facial trauma are absolute contraindications to blind nasogastric tube insertion due to the risk of intracranial placement."
+          },
+          {
+            id: "B",
+            text: "Insert a small-bore nasogastric tube immediately to preserve gut mucosal integrity and reduce systemic infection risk.",
+            isCorrect: false,
+            rationale: "Incorrect. While enteral nutrition normally preserves gut integrity and reduces infection risk, it cannot be used when the GI tract is non-functional (ileus), and a basilar skull fracture strictly contraindicates NG tube placement."
+          },
+          {
+            id: "C",
+            text: "Administer hypertonic Total Parenteral Nutrition (TPN) through a standard peripheral IV catheter in the forearm to avoid central line infection.",
+            isCorrect: false,
+            rationale: "Incorrect. As noted in the study guide, TPN has high osmolarity and must be administered preferentially via a central line—not a peripheral IV."
+          },
+          {
+            id: "D",
+            text: "Initiate bolus enteral feedings via an orogastric tube while keeping the client supine to prevent intracranial pressure spikes.",
+            isCorrect: false,
+            rationale: "Incorrect. Bolus enteral feedings are contraindicated with a paralytic ileus, and feeding a patient in the supine position creates an extreme risk for aspiration."
+          }
+        ]
+      },
+      {
+        id: 7,
+        topic: "NG Tube Placement & Verification",
+        stem: "A nurse is preparing to administer an intermittent bolus enteral feeding through a newly placed nasogastric (NG) tube. After confirming initial placement via radiographic X-ray, what is the most appropriate bedside assessment protocol prior to subsequent feedings?",
+        options: [
+          {
+            id: "A",
+            text: "Auscultate a bolus of 30 mL air over the epigastrium, verify external tube length, and hold the feeding if gastric residual volume exceeds 150 mL.",
+            isCorrect: false,
+            rationale: "Incorrect. Air auscultation is unreliable and not recommended in the notes. Bedside verification relies on aspirate pH testing (≤5.5) and external tube length comparison, and the standard threshold to hold feedings in the notes is >500 mL (or per facility policy)."
+          },
+          {
+            id: "B",
+            text: "Check external tube length against the documented mark, aspirate gastric contents to verify pH ≤ 5.5, and assess residual volume (holding if > 500 mL per protocol).",
+            isCorrect: true,
+            rationale: "Correct! While X-ray is the gold standard for initial confirmation, bedside verification before each intermittent feeding or medication (and every 4 hours for continuous feeds) includes checking external tube length against the documented mark, testing aspirate pH (gastric pH typically ≤5.5), and checking residual volume (commonly holding if >500 mL per facility policy)."
+          },
+          {
+            id: "C",
+            text: "Measure from the tip of the nose to the umbilicus to verify internal depth, and expect an aspirate pH between 6.5 and 7.5.",
+            isCorrect: false,
+            rationale: "Incorrect. NG tube insertion length is measured from the tip of the nose → earlobe → xiphoid process (NEX), and normal gastric aspirate pH is acidic (≤5.5), not 6.5–7.5."
+          },
+          {
+            id: "D",
+            text: "Skip pH testing once initial X-ray is confirmed, and discard all aspirated gastric residual volume before flushing with 10 mL of normal saline.",
+            isCorrect: false,
+            rationale: "Incorrect. Tube placement must still be verified at the bedside every 4 hours and before each intermittent feeding or medication, and routine flushing uses water (commonly 30 mL before/after feeds and medications per agency policy)."
+          }
+        ]
+      },
+      {
+        id: 8,
+        topic: "Safe Tube Feeding & Medication Administration",
+        stem: "A client on a 1,200 mL/day fluid restriction is receiving continuous enteral nutrition via a gastrostomy tube and has three scheduled oral medications (two tablets and one liquid) due at 0900. Which nursing action demonstrates safest clinical practice?",
+        options: [
+          {
+            id: "A",
+            text: "Don sterile gloves, crush all tablets together, mix them directly into the enteral feeding bag to save fluid volume, and microwave the formula for 15 seconds.",
+            isCorrect: false,
+            rationale: "Incorrect. Tube feeding is a clean (not sterile) procedure; medications must NEVER be mixed into the feeding bag unless specifically ordered; and formula must NEVER be microwaved."
+          },
+          {
+            id: "B",
+            text: "Apply clean gloves, verify tube placement, flush with the smallest effective volume of water before, between, and after each separate medication, and document all flush volumes.",
+            isCorrect: true,
+            rationale: "Correct! Per the procedure guidelines, the nurse applies clean gloves, verifies tube placement, flushes with water before and after medications AND between different medications to prevent interactions and clogging, and—because the client is fluid-restricted—uses the smallest effective flush volume while carefully documenting intake."
+          },
+          {
+            id: "C",
+            text: "Flush with 60 mL of water before and after each individual medication to prevent tube occlusion, excluding flush volumes from the fluid restriction tally.",
+            isCorrect: false,
+            rationale: "Incorrect. Standard flushes are commonly 30 mL, and in a fluid-restricted patient, using 60 mL multiple times (360+ mL) and omitting it from I&O would dangerously overload the client."
+          },
+          {
+            id: "D",
+            text: "Hang the gravity feeding bag higher on the IV pole during medication administration so the formula rapidly washes the crushed medications through the tubing.",
+            isCorrect: false,
+            rationale: "Incorrect. Raising the bag increases gravity infusion rate, which does not substitute for water flushes between individual medications and increases intolerance/aspiration risk."
+          }
+        ]
+      },
+      {
+        id: 9,
+        topic: "Total Parenteral Nutrition (TPN) Safety",
+        stem: "A nurse assumes care of a client receiving continuous Total Parenteral Nutrition (TPN) via a subclavian central venous catheter. During morning rounds, the nurse notes the current TPN bag has 15 mL remaining, the new pharmacy bag has not yet arrived on the unit, and a faint oily layer is visible separating at the top of the current bag. What is the nurse's priority action?",
+        options: [
+          {
+            id: "A",
+            text: "Infuse the remaining 15 mL rapidly so the client receives the full prescribed calories before switching to normal saline.",
+            isCorrect: false,
+            rationale: "Incorrect. A solution showing separation or precipitates must NEVER be infused, and switching to normal saline (0.9% NaCl) without dextrose after abrupt TPN cessation places the client at high risk for severe rebound hypoglycemia."
+          },
+          {
+            id: "B",
+            text: "Stop the abnormal TPN infusion immediately, do not hang any separated solution, contact the pharmacy/provider for dextrose coverage to prevent rebound hypoglycemia, and monitor blood glucose closely.",
+            isCorrect: true,
+            rationale: "Correct! The notes specify two critical TPN rules: (1) Always inspect the solution for precipitates or separation before hanging/infusing and do not use if abnormal, and (2) Never abruptly stop TPN without gradually tapering or providing dextrose support because abrupt cessation triggers severe rebound hypoglycemia. Close blood glucose monitoring is essential."
+          },
+          {
+            id: "C",
+            text: "Gently agitate the bag to remix the separated lipid layer, change the tubing every 72 hours, and clamp the central line once the bag empties.",
+            isCorrect: false,
+            rationale: "Incorrect. Lipid emulsion separation ('cracking') cannot be safely remixed by shaking and must be discarded; TPN tubing must be changed every 24 hours (not 72 hours); and clamping without dextrose risks hypoglycemia."
+          },
+          {
+            id: "D",
+            text: "Transfer the remaining TPN infusion to a peripheral IV line while awaiting pharmacy delivery to preserve central line patency.",
+            isCorrect: false,
+            rationale: "Incorrect. TPN cannot be infused via a peripheral IV due to its high osmolarity, and a separated TPN solution must never be infused through any route."
+          }
+        ]
+      },
+      {
+        id: 10,
+        topic: "Refeeding Syndrome & Lab Monitoring",
+        stem: "A severely malnourished client with a BMI of 15.8 kg/m² and a history of chronic alcohol use disorder was started on aggressive nutritional support 36 hours ago. Which set of laboratory abnormalities should the nurse immediately recognize as hallmark signs of refeeding syndrome?",
+        options: [
+          {
+            id: "A",
+            text: "Hyperphosphatemia, hyperkalemia, and hypermagnesemia",
+            isCorrect: false,
+            rationale: "Incorrect. During refeeding, insulin surges drive electrolytes intracellularly, causing dangerously LOW serum levels—not elevated levels."
+          },
+          {
+            id: "B",
+            text: "Hypophosphatemia, hypokalemia, and hypomagnesemia",
+            isCorrect: true,
+            rationale: "Correct! Severely malnourished patients (such as those with low BMI and chronic alcohol use) are at high risk for refeeding syndrome when nutrition is reintroduced. As outlined in the study notes, hallmark laboratory signs of refeeding syndrome are hypophosphatemia, hypokalemia, and hypomagnesemia, requiring close monitoring of electrolytes, blood glucose, daily weights, and I&O."
+          },
+          {
+            id: "C",
+            text: "Hypernatremia, hypocalcemia, and elevated serum prealbumin",
+            isCorrect: false,
+            rationale: "Incorrect. These are not the classic electrolyte triad of refeeding syndrome, and prealbumin would not acutely elevate within 36 hours in severe malnutrition."
+          },
+          {
+            id: "D",
+            text: "Hypoglycemia, hyperalbuminemia, and metabolic alkalosis",
+            isCorrect: false,
+            rationale: "Incorrect. Refeeding often causes hyperglycemia (requiring blood glucose monitoring), and the hallmark electrolyte shifts are depleted phosphate, potassium, and magnesium."
+          }
+        ]
+      }
+    ];
+
+    // Application State
+    let state = {
+      mode: 'study', // 'study' | 'exam'
+      isShuffled: false,
+      questions: [...ORIGINAL_QUESTIONS],
+      currentIndex: 0,
+      userAnswers: {}, // { [questionId]: optionId }
+      isReviewingSummary: false,
+      reviewMissedOnly: false,
+      reviewList: []
+    };
+
+    // DOM Elements
+    const elStudyModeBtn = document.getElementById('btn-study-mode');
+    const elExamModeBtn = document.getElementById('btn-exam-mode');
+    const elShuffleBtn = document.getElementById('btn-shuffle');
+    const elShuffleBadge = document.getElementById('shuffle-badge');
+    const elModeDesc = document.getElementById('mode-description');
+
+    const elQuizContainer = document.getElementById('quiz-container');
+    const elSummaryContainer = document.getElementById('summary-container');
+
+    const elQuestionCounter = document.getElementById('question-counter');
+    const elTopicPill = document.getElementById('topic-pill');
+    const elScoreTracker = document.getElementById('score-tracker');
+    const elProgressBar = document.getElementById('progress-bar');
+    const elAnsweredStatusTag = document.getElementById('answered-status-tag');
+    const elQuestionStem = document.getElementById('question-stem');
+    const elOptionsList = document.getElementById('options-list');
+
+    const elRationalePanel = document.getElementById('rationale-panel');
+    const elRationalesList = document.getElementById('rationales-list');
+
+    const elPrevBtn = document.getElementById('btn-prev');
+    const elNextBtn = document.getElementById('btn-next');
+    const elNextBtnText = document.getElementById('btn-next-text');
+    const elQuestionDots = document.getElementById('question-dots');
+
+    // Summary DOM Elements
+    const elFinalPercentage = document.getElementById('final-percentage');
+    const elFinalFraction = document.getElementById('final-fraction');
+    const elScoreBadgeRing = document.getElementById('score-badge-ring');
+    const elSummaryTitle = document.getElementById('summary-title');
+    const elSummarySubtitle = document.getElementById('summary-subtitle');
+    const elMissedCount = document.getElementById('missed-count');
+    const elTopicBreakdownList = document.getElementById('topic-breakdown-list');
+    const elReviewAllBtn = document.getElementById('btn-review-all');
+    const elReviewMissedBtn = document.getElementById('btn-review-missed');
+    const elRetakeBtn = document.getElementById('btn-retake');
+    const elToast = document.getElementById('toast-message');
+
+    // Utility: Show Toast Message
+    let toastTimeout;
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        elToast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Utility: Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Get active list of questions (normal quiz vs filtered review)
+    function getActiveQuestions() {
+      if (state.isReviewingSummary && state.reviewMissedOnly) {
+        return state.reviewList;
+      }
+      return state.questions;
+    }
+
+    // Calculate Current Score
+    function calculateScore() {
+      let correct = 0;
+      let answered = 0;
+      state.questions.forEach(q => {
+        const chosen = state.userAnswers[q.id];
+        if (chosen) {
+          answered++;
+          const correctOpt = q.options.find(o => o.isCorrect);
+          if (correctOpt && correctOpt.id === chosen) {
+            correct++;
+          }
+        }
+      });
+      return { correct, answered, total: state.questions.length };
+    }
+
+    // Switch Mode (Instant Study vs Exam Mode)
+    function setMode(newMode) {
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+
+      if (newMode === 'study') {
+        elStudyModeBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-brand-700 shadow-sm";
+        elExamModeBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900";
+        elModeDesc.innerHTML = "<strong>Instant Study Mode:</strong> Select an option to immediately view detailed clinical rationales for every choice.";
+        showToast("Switched to Instant Study Mode");
+      } else {
+        elExamModeBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-accent-700 shadow-sm";
+        elStudyModeBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900";
+        elModeDesc.innerHTML = "<strong>Exam Mode:</strong> Answers are locked in silently. Rationales and score breakdown unlock upon completion.";
+        showToast("Switched to Exam Mode");
+      }
+
+      if (!elSummaryContainer.classList.contains('hidden')) {
+        return;
+      }
+      renderQuestion();
+    }
+
+    // Shuffle Questions & Reset Progress
+    function handleShuffle() {
+      state.questions = shuffleArray(ORIGINAL_QUESTIONS).map(q => ({
+        ...q,
+        options: shuffleArray(q.options).map((opt, idx) => ({
+          ...opt,
+          displayLetter: ['A', 'B', 'C', 'D'][idx]
+        }))
+      }));
+      state.isShuffled = true;
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      state.isReviewingSummary = false;
+      state.reviewMissedOnly = false;
+
+      elShuffleBadge.classList.remove('hidden');
+      elSummaryContainer.classList.add('hidden');
+      elQuizContainer.classList.remove('hidden');
+
+      renderQuestion();
+      showToast("Questions & answer choices shuffled!");
+    }
+
+    // Initialize display letters on default load
+    function initDefaultQuestions() {
+      state.questions = ORIGINAL_QUESTIONS.map(q => ({
+        ...q,
+        options: q.options.map((opt, idx) => ({
+          ...opt,
+          displayLetter: ['A', 'B', 'C', 'D'][idx]
+        }))
+      }));
+    }
+
+    // Select an Option
+    function selectOption(questionId, optionId) {
+      // Prevent changing answers if already answered in Study Mode or during Summary Review
+      if (state.isReviewingSummary) return;
+      if (state.mode === 'study' && state.userAnswers[questionId]) return;
+
+      state.userAnswers[questionId] = optionId;
+      renderQuestion();
+    }
+
+    // Render Current Question
+    function renderQuestion() {
+      const activeList = getActiveQuestions();
+      if (activeList.length === 0) return;
+
+      if (state.currentIndex >= activeList.length) {
+        state.currentIndex = 0;
+      }
+
+      const question = activeList[state.currentIndex];
+      const selectedOptionId = state.userAnswers[question.id];
+      const isAnswered = Boolean(selectedOptionId);
+      const revealFeedback = state.isReviewingSummary || (state.mode === 'study' && isAnswered);
+
+      // Update Header Counters
+      const totalInView = activeList.length;
+      const prefix = state.isReviewingSummary ? (state.reviewMissedOnly ? "Missed Review " : "Review ") : "Question ";
+      elQuestionCounter.textContent = `${prefix}${state.currentIndex + 1} of ${totalInView}`;
+      elTopicPill.textContent = question.topic;
+
+      // Score Tracker
+      const { correct, answered, total } = calculateScore();
+      if (state.mode === 'exam' && !state.isReviewingSummary) {
+        elScoreTracker.textContent = `Answered: ${answered} / ${total}`;
+      } else {
+        elScoreTracker.textContent = `Score: ${correct} / ${answered}`;
+      }
+
+      // Progress Bar
+      const pct = Math.round(((state.currentIndex + 1) / totalInView) * 100);
+      elProgressBar.style.width = `${pct}%`;
+
+      // Status Tag
+      if (revealFeedback && isAnswered) {
+        const chosenObj = question.options.find(o => o.id === selectedOptionId);
+        const isRight = chosenObj && chosenObj.isCorrect;
+        elAnsweredStatusTag.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+        if (isRight) {
+          elAnsweredStatusTag.textContent = "✓ Correct";
+          elAnsweredStatusTag.classList.add('bg-emerald-100', 'text-emerald-800');
+        } else {
+          elAnsweredStatusTag.textContent = "✕ Incorrect";
+          elAnsweredStatusTag.classList.add('bg-rose-100', 'text-rose-800');
+        }
+      } else if (state.mode === 'exam' && isAnswered) {
+        elAnsweredStatusTag.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+        elAnsweredStatusTag.textContent = "Answer Recorded";
+        elAnsweredStatusTag.classList.add('bg-accent-100', 'text-accent-700');
+      } else {
+        elAnsweredStatusTag.classList.add('hidden');
+      }
+
+      // Stem
+      elQuestionStem.textContent = question.stem;
+
+      // Render Options
+      elOptionsList.innerHTML = '';
+      question.options.forEach(opt => {
+        const isSelected = selectedOptionId === opt.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = state.isReviewingSummary || (state.mode === 'study' && isAnswered);
+
+        let cardStyle = "border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/30 text-slate-800";
+        let badgeStyle = "bg-slate-100 text-slate-700 border-slate-200";
+        let statusIcon = "";
+
+        if (revealFeedback) {
+          if (opt.isCorrect) {
+            cardStyle = "border-emerald-500 bg-emerald-50/70 text-slate-900 ring-1 ring-emerald-500/30";
+            badgeStyle = "bg-emerald-600 text-white border-emerald-600";
+            statusIcon = `<span class="ml-auto shrink-0 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Correct Answer</span>`;
+          } else if (isSelected && !opt.isCorrect) {
+            cardStyle = "border-rose-400 bg-rose-50/70 text-slate-900 ring-1 ring-rose-400/30";
+            badgeStyle = "bg-rose-600 text-white border-rose-600";
+            statusIcon = `<span class="ml-auto shrink-0 text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">Your Choice</span>`;
+          } else {
+            cardStyle = "border-slate-200/80 bg-slate-50/60 text-slate-500 opacity-85";
+            badgeStyle = "bg-slate-100 text-slate-500 border-slate-200";
+          }
+        } else if (isSelected) {
+          // Exam mode selected state
+          cardStyle = "border-accent-600 bg-accent-50/60 text-slate-900 ring-1 ring-accent-500/30";
+          badgeStyle = "bg-accent-600 text-white border-accent-600";
+          statusIcon = `<span class="ml-auto shrink-0 text-xs font-semibold text-accent-700">Selected</span>`;
+        }
+
+        btn.className = `option-card w-full text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${cardStyle}`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+            ${opt.displayLetter}
+          </span>
+          <span class="text-sm sm:text-[15px] leading-snug font-medium flex-1">${opt.text}</span>
+          ${statusIcon}
+        `;
+
+        btn.addEventListener('click', () => selectOption(question.id, opt.id));
+        elOptionsList.appendChild(btn);
+      });
+
+      // Render Rationales Panel if applicable
+      if (revealFeedback) {
+        elRationalePanel.classList.remove('hidden');
+        elRationalesList.innerHTML = '';
+
+        question.options.forEach(opt => {
+          const isSelected = selectedOptionId === opt.id;
+          const item = document.createElement('div');
+          const borderClass = opt.isCorrect
+            ? "border-emerald-200 bg-emerald-50/50"
+            : (isSelected ? "border-rose-200 bg-rose-50/50" : "border-slate-200/80 bg-slate-50/70");
+
+          const labelColor = opt.isCorrect ? "text-emerald-800" : (isSelected ? "text-rose-800" : "text-slate-700");
+
+          item.className = `p-3.5 rounded-xl border ${borderClass} text-xs sm:text-sm leading-relaxed`;
+          item.innerHTML = `
+            <div class="flex items-center gap-2 font-bold ${labelColor} mb-1">
+              <span>Option ${opt.displayLetter}:</span>
+              <span>${opt.isCorrect ? "Correct" : (isSelected ? "Incorrect (Selected)" : "Incorrect")}</span>
+            </div>
+            <p class="text-slate-700">${opt.rationale}</p>
+          `;
+          elRationalesList.appendChild(item);
+        });
+      } else {
+        elRationalePanel.classList.add('hidden');
+      }
+
+      // Navigation Buttons
+      elPrevBtn.disabled = state.currentIndex === 0;
+      const isLast = state.currentIndex === totalInView - 1;
+      if (isLast) {
+        elNextBtnText.textContent = state.isReviewingSummary ? "Back to Summary" : "Finish & View Results";
+      } else {
+        elNextBtnText.textContent = "Next Question";
+      }
+
+      renderQuestionDots(activeList);
+    }
+
+    // Render Bottom Question Jump Pills
+    function renderQuestionDots(activeList) {
+      elQuestionDots.innerHTML = '';
+      activeList.forEach((q, idx) => {
+        const chosenId = state.userAnswers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        const revealFeedback = state.isReviewingSummary || (state.mode === 'study' && Boolean(chosenId));
+
+        let dotClass = "bg-slate-100 text-slate-600 hover:bg-slate-200 border-transparent";
+        if (revealFeedback && chosenId) {
+          const isRight = q.options.find(o => o.id === chosenId)?.isCorrect;
+          dotClass = isRight
+            ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+            : "bg-rose-100 text-rose-800 border-rose-300";
+        } else if (chosenId) {
+          dotClass = "bg-accent-100 text-accent-800 border-accent-300";
+        }
+
+        if (isCurrent) {
+          dotClass += " ring-2 ring-brand-500 font-bold";
+        }
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.textContent = idx + 1;
+        dot.className = `w-8 h-8 rounded-lg border text-xs font-semibold transition-all ${dotClass}`;
+        dot.title = `Go to Question ${idx + 1}: ${q.topic}`;
+        dot.addEventListener('click', () => {
+          state.currentIndex = idx;
+          renderQuestion();
+        });
+        elQuestionDots.appendChild(dot);
+      });
+    }
+
+    // Show End-of-Quiz Summary Screen
+    function showSummary() {
+      const { correct, answered, total } = calculateScore();
+
+      if (answered < total && !state.isReviewingSummary) {
+        const unansweredCount = total - answered;
+        showToast(`Note: You left ${unansweredCount} question${unansweredCount > 1 ? 's' : ''} unanswered.`);
+      }
+
+      elQuizContainer.classList.add('hidden');
+      elSummaryContainer.classList.remove('hidden');
+
+      const percentage = Math.round((correct / total) * 100);
+      elFinalPercentage.textContent = `${percentage}%`;
+      elFinalFraction.textContent = `${correct} / ${total}`;
+
+      // Style score ring by performance
+      elScoreBadgeRing.className = "w-24 h-24 rounded-full mx-auto mb-4 flex flex-col items-center justify-center border-4 shadow-sm ";
+      if (percentage >= 80) {
+        elScoreBadgeRing.className += "border-emerald-500 bg-emerald-50 text-emerald-900";
+        elSummaryTitle.textContent = "Strong Clinical Mastery!";
+        elSummarySubtitle.textContent = "You demonstrated high-level NCLEX clinical judgment across the Nursing Fundamentals: Nutrition notes.";
+      } else if (percentage >= 60) {
+        elScoreBadgeRing.className += "border-brand-500 bg-brand-50 text-brand-900";
+        elSummaryTitle.textContent = "Solid Effort — Keep Refining!";
+        elSummarySubtitle.textContent = "Review the rationales below to lock in high-yield safety thresholds and clinical priorities.";
+      } else {
+        elScoreBadgeRing.className += "border-amber-500 bg-amber-50 text-amber-900";
+        elSummaryTitle.textContent = "Good Practice — Review Rationales";
+        elSummarySubtitle.textContent = "These NCLEX-style scenarios are tough! Use the rationale review below to reinforce key concepts.";
+      }
+
+      // Missed count
+      const missedQuestions = state.questions.filter(q => {
+        const chosen = state.userAnswers[q.id];
+        const rightOpt = q.options.find(o => o.isCorrect);
+        return !chosen || chosen !== rightOpt.id;
+      });
+      elMissedCount.textContent = missedQuestions.length;
+      elReviewMissedBtn.disabled = missedQuestions.length === 0;
+      if (missedQuestions.length === 0) {
+        elReviewMissedBtn.classList.add('opacity-50', 'pointer-events-none');
+      } else {
+        elReviewMissedBtn.classList.remove('opacity-50', 'pointer-events-none');
+      }
+
+      // Topic Breakdown Cards
+      elTopicBreakdownList.innerHTML = '';
+      state.questions.forEach((q, i) => {
+        const chosen = state.userAnswers[q.id];
+        const rightOpt = q.options.find(o => o.isCorrect);
+        const isCorrect = chosen && chosen === rightOpt.id;
+
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
+          isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'
+        }`;
+
+        card.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Question ${i + 1}</p>
+            <p class="text-sm font-semibold text-slate-800 truncate">${q.topic}</p>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold ${
+            isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+          }">
+            ${isCorrect ? '✓ Mastery' : (chosen ? '✕ Missed' : '— Skipped')}
+          </span>
+        `;
+        elTopicBreakdownList.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    elStudyModeBtn.addEventListener('click', () => setMode('study'));
+    elExamModeBtn.addEventListener('click', () => setMode('exam'));
+    elShuffleBtn.addEventListener('click', handleShuffle);
+
+    elPrevBtn.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    elNextBtn.addEventListener('click', () => {
+      const activeList = getActiveQuestions();
+      if (state.currentIndex < activeList.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    elReviewAllBtn.addEventListener('click', () => {
+      state.isReviewingSummary = true;
+      state.reviewMissedOnly = false;
+      state.currentIndex = 0;
+      elSummaryContainer.classList.add('hidden');
+      elQuizContainer.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    elReviewMissedBtn.addEventListener('click', () => {
+      const missed = state.questions.filter(q => {
+        const chosen = state.userAnswers[q.id];
+        const rightOpt = q.options.find(o => o.isCorrect);
+        return !chosen || chosen !== rightOpt.id;
+      });
+      if (missed.length === 0) return;
+
+      state.isReviewingSummary = true;
+      state.reviewMissedOnly = true;
+      state.reviewList = missed;
+      state.currentIndex = 0;
+      elSummaryContainer.classList.add('hidden');
+      elQuizContainer.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    elRetakeBtn.addEventListener('click', handleShuffle);
+
+    // Initialize Application
+    initDefaultQuestions();
+    renderQuestion();
+  </script>
+</body>
+</html>
